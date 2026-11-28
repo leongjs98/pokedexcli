@@ -10,23 +10,26 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
+}
+
+type config struct {
+	commandRegistry map[string]cliCommand
 }
 
 func cleanInput(text string) []string {
 	return strings.Fields(text)
 }
 
-func startRepl() {
-	commands := initCommands()
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
 		for scanner.Scan() {
 			words := cleanInput(scanner.Text())
 			command := strings.ToLower(words[0])
-			if cmd, ok := commands[command]; ok {
-				cmd.callback()
+			if cmd, ok := cfg.commandRegistry[command]; ok {
+				cmd.callback(cfg)
 			} else {
 				fmt.Println("Unknown command")
 			}
@@ -38,9 +41,9 @@ func startRepl() {
 func initCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
-			name: "help",
+			name:        "help",
 			description: "Display a help message",
-			callback: commandHelp,
+			callback:    commandHelp,
 		},
 		"exit": {
 			name:        "exit",

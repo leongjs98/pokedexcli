@@ -1,5 +1,9 @@
 package main
 
 func main() {
-	startRepl()
+	cfg := config{
+		commandRegistry: initCommands(),
+	}
+
+	startRepl(&cfg)
 }
