@@ -7,19 +7,46 @@ import (
 	"strings"
 )
 
+type cliCommand struct {
+	name        string
+	description string
+	callback    func() error
+}
+
 func cleanInput(text string) []string {
 	return strings.Fields(text)
 }
 
 func startRepl() {
+	commands := initCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
 		fmt.Print("Pokedex > ")
 		for scanner.Scan() {
 			words := cleanInput(scanner.Text())
 			command := strings.ToLower(words[0])
-			fmt.Println("Your command was:", command)
+			if cmd, ok := commands[command]; ok {
+				cmd.callback()
+			} else {
+				fmt.Println("Unknown command")
+			}
 			break
 		}
 	}
+}
+
+func initCommands() map[string]cliCommand {
+	return map[string]cliCommand{
+		"help": {
+			name: "help",
+			description: "Display a help message",
+			callback: commandHelp,
+		},
+		"exit": {
+			name:        "exit",
+			description: "Exit the Pokedex",
+			callback:    commandExit,
+		},
+	}
+
 }
