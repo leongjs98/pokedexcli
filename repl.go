@@ -7,14 +7,16 @@ import (
 	"strings"
 )
 
+type config struct {
+	commandRegistry map[string]cliCommand
+	Next            string
+	Previous        string
+}
+
 type cliCommand struct {
 	name        string
 	description string
 	callback    func(*config) error
-}
-
-type config struct {
-	commandRegistry map[string]cliCommand
 }
 
 func cleanInput(text string) []string {
@@ -38,7 +40,7 @@ func startRepl(cfg *config) {
 	}
 }
 
-func initCommands() map[string]cliCommand {
+func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
 			name:        "help",
@@ -49,6 +51,16 @@ func initCommands() map[string]cliCommand {
 			name:        "exit",
 			description: "Exit the Pokedex",
 			callback:    commandExit,
+		},
+		"map": {
+			name:        "map",
+			description: "Displays 20 location areas (subsequent call displays the next 20)",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the previous 20 location areas",
+			callback:    commandMapb,
 		},
 	}
 

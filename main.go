@@ -2,7 +2,9 @@ package main
 
 func main() {
 	cfg := config{
-		commandRegistry: initCommands(),
+		commandRegistry: getCommands(),
+		Next:            "",
+		Previous:        "",
 	}
 
 	startRepl(&cfg)
