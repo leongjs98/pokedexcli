@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 
 	"github.com/leongjs98/pokedexcli/internal"
@@ -26,21 +27,30 @@ func commandMapb(cfg *config) error {
 	return nil
 }
 
-func getMap(cfg *config, uri string) error {
-	locationAreasRes, err := internal.ListLocationAreas(uri)
+func getMap(cfg *config, uri string) (err error) {
+	results := internal.LocationAreaResult{}
+	body, err := checkCacheOrCallAPI(cfg, uri)
 	if err != nil {
 		return err
 	}
-	if locationAreasRes.Next != nil {
-		cfg.Next = *locationAreasRes.Next
+
+	err = json.Unmarshal(body, &results)
+	if err != nil {
+		return err
+	}
+
+	if results.Next != nil {
+		cfg.Next = *results.Next
 	} else {
 		cfg.Next = ""
 	}
-	if locationAreasRes.Previous != nil {
-		cfg.Previous = *locationAreasRes.Previous
+	if results.Previous != nil {
+		cfg.Previous = *results.Previous
+	} else {
+		cfg.Previous = ""
 	}
 
-	for _, locArea := range locationAreasRes.Results {
+	for _, locArea := range results.Results {
 		fmt.Println(locArea.Name)
 	}
 	return nil

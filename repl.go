@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/leongjs98/pokedexcli/internal"
 )
 
 type config struct {
 	commandRegistry map[string]cliCommand
 	Next            string
 	Previous        string
+	Cache           *internal.Cache
 }
 
 type cliCommand struct {
@@ -31,7 +34,10 @@ func startRepl(cfg *config) {
 			words := cleanInput(scanner.Text())
 			command := strings.ToLower(words[0])
 			if cmd, ok := cfg.commandRegistry[command]; ok {
-				cmd.callback(cfg)
+				err := cmd.callback(cfg)
+				if err != nil {
+					fmt.Println(err)
+				}
 			} else {
 				fmt.Println("Unknown command")
 			}
@@ -44,24 +50,44 @@ func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
 			name:        "help",
-			description: "Display a help message",
+			description: "\nDisplay a help message\n",
 			callback:    commandHelp,
 		},
 		"exit": {
 			name:        "exit",
-			description: "Exit the Pokedex",
+			description: "\nExit the Pokedex\n",
 			callback:    commandExit,
 		},
 		"map": {
 			name:        "map",
-			description: "Displays 20 location areas (subsequent call displays the next 20)",
+			description: "\nDisplay 20 location areas (subsequent call displays the next 20)\n",
 			callback:    commandMap,
 		},
 		"mapb": {
 			name:        "mapb",
-			description: "Displays the previous 20 location areas",
+			description: "\nDisplay the previous 20 location areas\n",
 			callback:    commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "\nTakes the name of a location area as an argument\nDisplay the names of all Pokémon found in that area\n",
+			callback:    commandExplore,
 		},
 	}
 
+}
+
+func checkCacheOrCallAPI(cfg *config, uri string) (body []byte, err error) {
+	body, cacheHit := cfg.Cache.Get(uri)
+	if cacheHit {
+		fmt.Println("-------- cache hit! --------", uri)
+	} else {
+		fmt.Println("------- cache missed :( -------", uri)
+		body, err = internal.CallPokeAPI(uri)
+		if err != nil {
+			return nil, err
+		}
+		cfg.Cache.Add(uri, body)
+	}
+	return body, nil
 }

@@ -47,7 +47,7 @@ func (c *Cache) reapLoop(interval time.Duration) {
 	for range ticker.C {
 		c.mu.Lock()
 		for key := range c.data {
-			isOldEntry := time.Since(c.data[key].createdAt) > interval 
+			isOldEntry := time.Since(c.data[key].createdAt) > interval
 			if isOldEntry {
 				delete(c.data, key)
 			}

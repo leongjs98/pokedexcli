@@ -1,7 +1,6 @@
 package internal
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"log"
@@ -13,7 +12,7 @@ type Location struct {
 	URL  string `json:"url"`
 }
 
-type LocationAreaRes struct {
+type LocationAreaRessult struct {
 	Count    int     `json:"count"`
 	Next     *string `json:"next"`
 	Previous *string `json:"previous"`
@@ -22,12 +21,8 @@ type LocationAreaRes struct {
 	} `json:"results"`
 }
 
-func ListLocationAreas(link string) (LocationAreaRes, error) {
-	url := "https://pokeapi.co/api/v2/location-area/"
-	if link != "" {
-		url = link
-	}
-	res, err := http.Get(url)
+func CallPokeAPI(link string) ([]byte, error) {
+	res, err := http.Get(link)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -35,18 +30,10 @@ func ListLocationAreas(link string) (LocationAreaRes, error) {
 	res.Body.Close()
 
 	if err != nil {
-		return LocationAreaRes{}, err
+		return nil, fmt.Errorf("io.ReadAll error: %v\n", err)
 	}
 	if res.StatusCode > 299 {
-		return LocationAreaRes{}, fmt.Errorf("Response failed with status code: %d and\nbody: %s\n", res.StatusCode, body)
+		return nil, fmt.Errorf("Response failed with status code: %d and\nbody: %s\n", res.StatusCode, body)
 	}
-
-	locAreas := LocationAreaRes{}
-	err = json.Unmarshal(body, &locAreas)
-
-	if err != nil {
-		return LocationAreaRes{}, err
-	}
-
-	return locAreas, nil
+	return body, nil
 }
