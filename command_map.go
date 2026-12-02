@@ -7,7 +7,7 @@ import (
 	"github.com/leongjs98/pokedexcli/internal"
 )
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	err := getMap(cfg, cfg.Next)
 	if err != nil {
 		return err
@@ -15,7 +15,7 @@ func commandMap(cfg *config) error {
 	return nil
 }
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, args ...string) error {
 	if cfg.Previous == "" {
 		fmt.Println("You're on the first page")
 		return nil

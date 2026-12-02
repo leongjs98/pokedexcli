@@ -19,7 +19,7 @@ type config struct {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func cleanInput(text string) []string {
@@ -34,7 +34,7 @@ func startRepl(cfg *config) {
 			words := cleanInput(scanner.Text())
 			command := strings.ToLower(words[0])
 			if cmd, ok := cfg.commandRegistry[command]; ok {
-				err := cmd.callback(cfg)
+				err := cmd.callback(cfg, words[1:]...)
 				if err != nil {
 					fmt.Println(err)
 				}
