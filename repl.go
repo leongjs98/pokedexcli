@@ -91,8 +91,18 @@ func getCommands() map[string]cliCommand {
 		},
 		"catch": {
 			name:        "catch",
-			description: "\nTake the name of a Pokemon as an argument\nCatch Pokemon and adds them to the Pokedex.\n",
+			description: "\nTake the name of a Pokemon as an argument\nCatch Pokemon and adds them to the Pokedex\n",
 			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "\nTake the name of a Pokemon as an argument\nPrint the name, height, weight, stats and type(s) of the Pokemon\n",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Prints a list of all the names of the Pokemon the user has caught\n",
+			callback:    commandPokedex,
 		},
 	}
 }

@@ -28,6 +28,7 @@ func commandCatch(cfg *config, args ...string) error {
 	if caught {
 		fmt.Println(pokemonName, "was caught!")
 		cfg.Pokedex[pokemonName] = pokemon
+		fmt.Println("You may now inspect it with the inspect command.")
 	} else {
 		fmt.Println(pokemonName, "escaped!")
 	}
