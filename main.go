@@ -12,6 +12,7 @@ func main() {
 		Next:            "https://pokeapi.co/api/v2/location-area/?offset=0&limit=20",
 		Previous:        "",
 		Cache:           internal.NewCache(5 * time.Minute),
+		Pokedex:         map[string]internal.Pokemon{},
 	}
 
 	startRepl(&cfg)

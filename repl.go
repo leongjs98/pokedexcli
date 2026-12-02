@@ -14,6 +14,7 @@ type config struct {
 	Next            string
 	Previous        string
 	Cache           *internal.Cache
+	Pokedex         map[string]internal.Pokemon
 }
 
 type cliCommand struct {
@@ -46,6 +47,21 @@ func startRepl(cfg *config) {
 	}
 }
 
+func checkCacheOrCallAPI(cfg *config, uri string) (body []byte, err error) {
+	body, cacheHit := cfg.Cache.Get(uri)
+	if cacheHit {
+		fmt.Println("-------- cache hit! --------", uri)
+	} else {
+		fmt.Println("------- cache missed :( -------", uri)
+		body, err = internal.CallPokeAPI(uri)
+		if err != nil {
+			return nil, err
+		}
+		cfg.Cache.Add(uri, body)
+	}
+	return body, nil
+}
+
 func getCommands() map[string]cliCommand {
 	return map[string]cliCommand{
 		"help": {
@@ -70,24 +86,13 @@ func getCommands() map[string]cliCommand {
 		},
 		"explore": {
 			name:        "explore",
-			description: "\nTakes the name of a location area as an argument\nDisplay the names of all Pokémon found in that area\n",
+			description: "\nTake the name of a location area as an argument\nDisplay the names of all Pokémon found in that area\n",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "\nTake the name of a Pokemon as an argument\nCatch Pokemon and adds them to the Pokedex.\n",
+			callback:    commandCatch,
+		},
 	}
-
-}
-
-func checkCacheOrCallAPI(cfg *config, uri string) (body []byte, err error) {
-	body, cacheHit := cfg.Cache.Get(uri)
-	if cacheHit {
-		fmt.Println("-------- cache hit! --------", uri)
-	} else {
-		fmt.Println("------- cache missed :( -------", uri)
-		body, err = internal.CallPokeAPI(uri)
-		if err != nil {
-			return nil, err
-		}
-		cfg.Cache.Add(uri, body)
-	}
-	return body, nil
 }
